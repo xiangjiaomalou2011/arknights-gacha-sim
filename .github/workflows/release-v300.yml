@@ -1,0 +1,70 @@
+name: release-v300
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/release-v300.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TARGET_SHA: 2f178ad7910a2bcf0336b1169633a51e5c3b9582
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: |
+          set -o pipefail
+          gradle :app:assembleDebug :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
+          ls -la app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish v3.0.0 Release
+        run: |
+          set -euo pipefail
+          cat > /tmp/notes.md <<'NOTES'
+          ## 寻访模拟器 · 开源整合版 v3.0.0
+
+          - 单仓库 Android Gradle 工程，GitHub Actions 自动构建 APK
+          - 网页界面为单文件 app/src/main/assets/web/index.html，已安装的旧版 App 会自动从仓库拉取最新网页
+          - 离线数据包请在 data-latest Release 下载 akdata_base.zip，或在首次启动页从手机本地导入
+          - 沿用旧壳 debug.keystore 签名（包名 com.doubao.arksim），可覆盖安装旧版并保留本地数据
+
+          > 本项目仅供学习交流，请勿用于商业用途。《明日方舟》游戏数据、角色、图片等版权归上海鹰角网络科技有限公司及/或相关权利人所有，本仓库不分发这些数据。
+          NOTES
+          gh release create v3.0.0 \
+            --target $TARGET_SHA \
+            --title 'v3.0.0 · 寻访模拟器开源整合版' \
+            --notes-file /tmp/notes.md \
+            app/build/outputs/apk/release/app-release.apk \
+            app/build/outputs/apk/debug/app-debug.apk
+          gh release view v3.0.0
+
+      - name: Report failure
+        if: failure()
+        run: |
+          {
+            echo run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+            echo --- build.log tail ---
+            tail -n 200 /tmp/build.log 2>/dev/null || true
+          } > /tmp/fail.txt
+          curl -s -m 60 -X PUT -H 'Content-Type: text/plain' --data-binary @/tmp/fail.txt https://filebin.net/arkdiagv300/release-v300-failure.txt || true
