@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 后层卡牌 -->
+    <path
+        android:fillColor="#22344F"
+        android:strokeColor="#7D8FA8"
+        android:strokeWidth="1.6"
+        android:pathData="M40,30 H70 A8,8 0 0 1 78,38 V72 A8,8 0 0 1 70,80 H40 A8,8 0 0 1 32,72 V38 A8,8 0 0 1 40,30 Z" />
+    <!-- 前层卡牌 -->
+    <path
+        android:fillColor="#16243A"
+        android:strokeColor="#F0C96A"
+        android:strokeWidth="2.2"
+        android:pathData="M44,36 H68 A7,7 0 0 1 75,43 V73 A7,7 0 0 1 68,80 H44 A7,7 0 0 1 37,73 V43 A7,7 0 0 1 44,36 Z" />
+    <!-- 四角星 -->
+    <path
+        android:fillColor="#F0C96A"
+        android:pathData="M56,44 L59.6,56.4 L72,60 L59.6,63.6 L56,76 L52.4,63.6 L40,60 L52.4,56.4 Z" />
+    <!-- 小星点 -->
+    <path android:fillColor="#FFD98A" android:pathData="M69,38 L70.2,41.8 L74,43 L70.2,44.2 L69,48 L67.8,44.2 L64,43 L67.8,41.8 Z" />
+</vector>

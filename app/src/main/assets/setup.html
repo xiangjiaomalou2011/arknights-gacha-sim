@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>寻访模拟器 · 准备离线数据</title>
+<style>
+:root{--bg:#0b1220;--panel:#141d2e;--line:#263349;--text:#eef2f8;--muted:#9aa8bd;--gold:#f0c96a;--gold2:#ffd98a;--teal:#4fb5bd}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 420px at 15% -10%,rgba(240,201,106,.12),transparent 65%),radial-gradient(700px 360px at 100% 0%,rgba(79,181,189,.10),transparent 60%),var(--bg);color:var(--text);font:14px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans SC",sans-serif;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:min(440px,100%);background:linear-gradient(180deg,rgba(27,34,49,.94),rgba(17,24,36,.96));border:1px solid var(--line);border-radius:22px;padding:24px 20px 20px;box-shadow:0 24px 70px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
+.icon{width:64px;height:64px;margin:0 auto 12px;border-radius:18px;background:linear-gradient(145deg,#22344f,#16243a);border:1px solid rgba(240,201,106,.35);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.icon svg{width:40px;height:40px}
+h1{margin:0;text-align:center;font-size:20px;letter-spacing:.02em}
+.sub{text-align:center;color:var(--muted);font-size:12.5px;margin:5px 0 18px}
+.steps{display:grid;gap:8px;margin:0 0 16px}
+.step{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:rgba(9,12,18,.32);font-size:12.5px;color:var(--muted)}
+.step b{width:20px;height:20px;border-radius:50%;background:rgba(240,201,106,.14);color:var(--gold);display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:0 0 auto;margin-top:1px}
+.step strong{color:var(--text);font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid var(--line);border-radius:13px;padding:12px 14px;font:inherit;font-weight:700;color:var(--text);background:rgba(255,255,255,.035);cursor:pointer;transition:.18s ease;margin-top:8px}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1b1608;border-color:transparent;box-shadow:0 8px 24px rgba(240,201,106,.22)}
+.btn.ghost{background:transparent;color:var(--muted);border-color:transparent;font-weight:600;margin-top:6px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.status{margin-top:14px;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:rgba(9,12,18,.35);font-size:12px;color:var(--muted);min-height:44px;word-break:break-word}
+.bar{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:7px;display:none}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .25s}
+.note{margin-top:12px;font-size:11px;color:#7d8899;text-align:center;line-height:1.6}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon" aria-hidden="true">
+    <svg viewBox="0 0 108 108"><path d="M40,30H70A8,8 0 0 1 78,38V72A8,8 0 0 1 70,80H40A8,8 0 0 1 32,72V38A8,8 0 0 1 40,30Z" fill="#22344f" stroke="#7d8fa8" stroke-width="1.6"/><path d="M44,36H68A7,7 0 0 1 75,43V73A7,7 0 0 1 68,80H44A7,7 0 0 1 37,73V43A7,7 0 0 1 44,36Z" fill="#16243a" stroke="#f0c96a" stroke-width="2.2"/><path d="M56,44L59.6,56.4L72,60L59.6,63.6L56,76L52.4,63.6L40,60L52.4,56.4Z" fill="#f0c96a"/></svg>
+  </div>
+  <h1>欢迎使用寻访模拟器</h1>
+  <div class="sub">首次启动先准备离线数据 · 之后完全离线可用</div>
+  <div class="steps">
+    <div class="step"><b>1</b><div><strong>下载数据到本机</strong>：约 1.2GB 的干员图鉴、敌人、关卡地图、藏品等资源，全部保存在手机本地。</div></div>
+    <div class="step"><b>2</b><div><strong>离线运行</strong>：准备完成后不再依赖网络；之后网页界面会从项目仓库自动检查更新，不需要再导入更新包。</div></div>
+  </div>
+  <button class="btn primary" id="btn-auto">自动下载离线数据</button>
+  <button class="btn" id="btn-local">从本地选择 akdata_base.zip</button>
+  <button class="btn ghost" id="btn-skip">暂时跳过，先进入 App</button>
+  <div class="status" id="status">正在检查本地数据…</div>
+  <div class="bar" id="bar"><i id="bar-i"></i></div>
+  <div class="note">数据来源：官方客户端数据表 / PRTS Wiki。<br>本应用仅用于学习交流，游戏角色与素材版权归鹰角网络所有。</div>
+</div>
+<script>
+(function(){
+  var hasShell = !!(window.AKShell);
+  var statusEl = document.getElementById('status');
+  var bar = document.getElementById('bar'), barI = document.getElementById('bar-i');
+  var btnAuto = document.getElementById('btn-auto'), btnLocal = document.getElementById('btn-local'), btnSkip = document.getElementById('btn-skip');
+  function setStatus(t){ if(statusEl) statusEl.textContent = t || ''; }
+  function human(b){ if(!b) return '0 B'; if(b<1024) return b+' B'; if(b<1048576) return (b/1024).toFixed(1)+' KB'; if(b<1073741824) return (b/1048576).toFixed(1)+' MB'; return (b/1073741824).toFixed(2)+' GB'; }
+  function refresh(){
+    if(!hasShell){ setStatus('当前在浏览器中预览：请用 App 打开以导入离线数据。'); btnAuto.disabled = btnLocal.disabled = true; return; }
+    try{
+      var s = JSON.parse(AKShell.getStatus() || '{}');
+      if(s.busy){
+        var t = s.total > 0 ? ('进度 ' + human(s.done) + ' / ' + human(s.total) + '（' + Math.min(100, Math.round(s.done * 100 / s.total)) + '%）') : human(s.done);
+        setStatus((s.msg || '正在处理…') + ' · ' + t);
+        bar.style.display = 'block';
+        barI.style.width = (s.total > 0 ? Math.min(100, Math.round(s.done * 100 / s.total)) : 8) + '%';
+        btnAuto.disabled = btnLocal.disabled = true;
+      }else{
+        btnAuto.disabled = btnLocal.disabled = false;
+        bar.style.display = 'none';
+        setStatus(s.msg || (s.base ? '离线数据已就绪，可直接进入 App。' : '还没有离线数据：可自动下载，或从本地选择 akdata_base.zip 导入。'));
+      }
+    }catch(e){}
+  }
+  btnAuto.onclick = function(){ if(hasShell) AKShell.importBaseFromUrl(); refresh(); };
+  btnLocal.onclick = function(){ if(hasShell) AKShell.pickBasePack(); refresh(); };
+  btnSkip.onclick = function(){ if(hasShell) AKShell.openApp(); };
+  refresh();
+  setInterval(refresh, 600);
+})();
+</script>
+</body>
+</html>
