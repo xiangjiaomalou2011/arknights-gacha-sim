@@ -1,46 +1,39 @@
-# 给「可以操作 GitHub 的 AI」的自动执行指令
+# 发布与维护清单
 
-你收到的单文件包（`寻访模拟器-开源整合工程-给GitHubAI.txt`）是一个完整 Android 工程。请**不要反问用户**，直接按下面步骤全部完成：
+面向接手维护、或想让 AI 代理自动完成「构建 → 发版 → 上传数据包」的维护者。只是使用 App 的话，看根目录的 [README](../README.md) 即可。
 
-## 1. 还原工程
+## 准备
 
-- 按 `===FILE: 路径===` 原样写入文本文件。
-- 按 `===FILE_BASE64: 路径===` 先把 base64 解码成二进制再写入（图标 PNG、keystore）。
-- 保持目录结构；不要漏掉 `.github/workflows/android.yml`、`app/src/main/assets/update_config.json` 等隐藏/配置文件。
+- 确认 `app/src/main/assets/update_config.json` 中的 `web_url`、`data_url` 指向自己的仓库（用户名 / 仓库名不能留占位符）。
+- 仓库必须是 **Public**（App 要从 raw 地址拉取 `web/index.html` 自动更新）。
+- 保留 `keystore/debug.keystore` 与 `applicationId com.doubao.arksim` 才能覆盖安装旧版；若改了包名，需在发布说明中告知用户卸载重装。
 
-## 2. 自动创建并配置仓库
+## 发布 APK
 
-- 使用你当前已登录/可操作的 GitHub 账号，自动获取用户名。
-- 在该账号下创建 **Public** 仓库 `arknights-gacha-sim`（如果已存在则直接复用；不要删除已有分支内容）。
-- 把 `app/src/main/assets/update_config.json` 中：
-  - `YOUR_GITHUB_USERNAME` 替换成该用户名
-  - `YOUR_REPO` 替换成 `arknights-gacha-sim`
-- 如用户名/仓库名实际不同，同步改这两处即可。
+1. 推送到 `main`，等待 Actions `Build Android APK` 成功；失败时按日志修复后重新推送。
+2. 打 tag 并发版：
 
-## 3. 推送代码
+   ```bash
+   git tag v3.0.0
+   git push origin v3.0.0
+   ```
 
-- 推送到 `main` 分支。
-- Commit 信息建议：`feat: unify Android shell, web UI and offline data workflow (v3.0.0)`。
+   工作流会自动创建 Release 并上传 `app-release.apk`、`app-debug.apk`。
+3. 校验 Release 里的 APK 可正常下载。
 
-## 4. 构建并发布 APK
+## 发布离线数据包（data-latest）
 
-- 等待 GitHub Actions `Build Android APK` 完成。
-- 如果构建失败：直接根据日志修复代码/配置并再次推送，直到构建成功（例如 Gradle/AGP 版本、Java 版本、资源引用问题）。
-- 构建成功后，创建并推送 tag `v3.0.0`，让工作流自动生成 Release 并上传 `app-release.apk` 与 `app-debug.apk`。
-- 校验 Release 中确实有可下载 APK。
+- `akdata_base.zip`（约 1.27 GB）**不要**提交进 Git（GitHub 单文件限制 100 MB），作为 tag 为 `data-latest` 的 Release 附件上传，文件名必须是 `akdata_base.zip`。
+- 数据包内容可自行整理（官方客户端数据表 / PRTS Wiki），再用 `python3 tools/pack_data_zip.py <资源目录> akdata_base.zip` 打包。
+- 上传完成后确认 `update_config.json` 里的 `data_url` 可访问、文件名一致。
 
-## 5. 数据包（akdata_base.zip，约 1.27GB）
+## 验证清单
 
-- **如果你能访问用户的本地文件**：找到 `akdata_v2.1.0.zip`（原机路径 `/sdcard/Download/QQ/akdata_v2.1.0.zip`），创建一个 tag 为 `data-latest` 的 GitHub Release，把该文件以文件名 `akdata_base.zip` 上传为附件。不要放进 git 仓库。
-- **如果你访问不到这个 1.27GB 文件**：不要卡住，也不要让用户手动改配置；跳过这一步，继续完成其余所有步骤，并在最终回复中简单注明「数据包需用户本机导入或另行上传到 data-latest Release」。App 的首次启动页支持从手机本地选择 `akdata_v2.1.0.zip` / `akdata_base.zip` 导入，导入后完全离线可用。
+- [ ] `app-release.apk` 可下载、可安装
+- [ ] 首次启动能自动下载数据包，或从本地导入 `akdata_base.zip`
+- [ ] `web_url` 返回最新的 `index.html`
+- [ ] `data-latest` Release 中有 `akdata_base.zip` 且大小（1,273,454,612 字节）与 SHA-256 无误
 
-## 6. 可选优化
+## 日常更新网页（无需发 APK）
 
-在不破坏现有功能的前提下，你可以继续优化 UI、性能与构建流程，并提交到同一仓库；保持 `app/src/main/assets/web/index.html` 为唯一网页入口。
-
-## 关键约束
-
-- 仓库必须 Public（App 要从 raw 拉取 `web/index.html` 自动更新）。
-- 不要提交 `akdata_base.zip` 到 git（超过 GitHub 100MB 单文件限制）。
-- 保留 `keystore/debug.keystore` 与 `applicationId com.doubao.arksim` 才能覆盖安装旧版；若你决定改包名，请在最终回复里说明。
-- 完成后向用户汇报：仓库链接、Release 链接、APK 下载方式、数据包是否已上传/是否需要本机导入。
+- 只修改并提交 `app/src/main/assets/web/index.html`。已安装用户在 App 下次检查更新时会自动拉取新版网页。
